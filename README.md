@@ -65,3 +65,12 @@ DELETE /tasks/:id eliminar tarea
 - **Actualizar (`PATCH /todos/:id`):** Permite modificar el título desde `TaskDetailScreen` mediante un diálogo controlado y sincroniza la vista.
 - **Eliminar (`DELETE /todos/:id`):** Solicita confirmación mediante `AlertDialog` antes de ejecutar la petición y remover el elemento del listado.
 - **Nota sobre persistencia:** JSONPlaceholder simula las operaciones de escritura (`HTTP 200 / 201`), pero no almacena los cambios de forma permanente en su servidor; al recargar la consulta `GET`, se recuperan los registros originales.
+
+## Manejo de errores y concurrencia (Sesión 11)
+
+- **Excepción de dominio (`TaskFailure`):** Traduce errores técnicos de `DioException` y `FormatException` en mensajes claros para el usuario sin exponer trazas de red en la interfaz.
+- **Distinción de fallos:**
+  - *Sin conexión:* `"Revisa tu conexión a internet."`
+  - *Tiempo agotado (`connectionTimeout` / `receiveTimeout`):* `"El servidor tardó demasiado."`
+  - *Respuesta HTTP de error (ej. `404` / `500`):* `"La API respondió con HTTP <código>."`
+- **Protección de envíos (`isSaving`):** Deshabilita los botones de creación, edición y eliminación mientras una petición HTTP está en curso, evitando operaciones duplicadas.
