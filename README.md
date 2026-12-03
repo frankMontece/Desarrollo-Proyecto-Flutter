@@ -74,3 +74,11 @@ DELETE /tasks/:id eliminar tarea
   - *Tiempo agotado (`connectionTimeout` / `receiveTimeout`):* `"El servidor tardó demasiado."`
   - *Respuesta HTTP de error (ej. `404` / `500`):* `"La API respondió con HTTP <código>."`
 - **Protección de envíos (`isSaving`):** Deshabilita los botones de creación, edición y eliminación mientras una petición HTTP está en curso, evitando operaciones duplicadas.
+
+## Pruebas automatizadas (Sesión 12)
+
+El proyecto cuenta con pruebas unitarias y de widgets ejecutables sin conexión a internet mediante `flutter test`:
+- **`test/task_model_test.dart`:** Verifica la deserialización de `Task.fromJson` y la asignación de valores por defecto.
+- **`test/fake_task_repository.dart`:** Implementación en memoria de `TaskRepository` para simular éxito, lista vacía o fallos (`TaskFailure`).
+- **`test/tasks_view_model_test.dart`:** Comprueba la transición de estados en `TasksViewModel` ante respuestas vacías y excepciones de red.
+- **`test/task_widgets_test.dart`:** Valida el bloqueo de campos vacíos en `TaskFormScreen` y la renderización de los estados de vacío y error en `TaskListScreen`.
