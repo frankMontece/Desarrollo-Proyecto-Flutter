@@ -82,3 +82,8 @@ El proyecto cuenta con pruebas unitarias y de widgets ejecutables sin conexión 
 - **`test/fake_task_repository.dart`:** Implementación en memoria de `TaskRepository` para simular éxito, lista vacía o fallos (`TaskFailure`).
 - **`test/tasks_view_model_test.dart`:** Comprueba la transición de estados en `TasksViewModel` ante respuestas vacías y excepciones de red.
 - **`test/task_widgets_test.dart`:** Valida el bloqueo de campos vacíos en `TaskFormScreen` y la renderización de los estados de vacío y error en `TaskListScreen`.
+
+## Preferencias locales (Sesión 13)
+
+- **Almacenamiento clave-valor:** Se utiliza `SharedPreferencesAsync` (`lib/core/user_preferences.dart`) bajo la clave `user_name` para recordar el nombre mostrado en `SettingsScreen` (`/settings`).
+- **Alcance de seguridad:** Este mecanismo guarda únicamente una preferencia local no sensible en el dispositivo y no representa una sesión autenticada ni almacena credenciales o tokens.
