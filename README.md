@@ -87,3 +87,9 @@ El proyecto cuenta con pruebas unitarias y de widgets ejecutables sin conexión 
 
 - **Almacenamiento clave-valor:** Se utiliza `SharedPreferencesAsync` (`lib/core/user_preferences.dart`) bajo la clave `user_name` para recordar el nombre mostrado en `SettingsScreen` (`/settings`).
 - **Alcance de seguridad:** Este mecanismo guarda únicamente una preferencia local no sensible en el dispositivo y no representa una sesión autenticada ni almacena credenciales o tokens.
+
+## Búsqueda, filtros y accesibilidad (Sesión 14)
+
+- **Lista derivada (`visibleTasks`):** Filtra dinámicamente por coincidencia parcial de texto (sin distinguir mayúsculas/minúsculas) y por estado (`Solo pendientes`) sin mutar la colección original cargada desde el repositorio.
+- **Controles persistentes (`TaskSearchControls`):** Mantiene un `TextEditingController` activo para conservar el foco al escribir y permite restablecer tanto el texto como el filtro mediante **Limpiar filtros**.
+- **Accesibilidad:** Todos los botones de icono cuentan con `tooltip` descriptivo y los iconos de estado incluyen `semanticLabel` para lectores de pantalla.
