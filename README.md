@@ -1,95 +1,114 @@
-# desarrollo_proyecto_flutter
+# TaskFlow (`desarrollo_proyecto_flutter`)
 
-A new Flutter project.
+Aplicación móvil desarrollada en **Flutter** para organizar actividades académicas. TaskFlow consulta tareas desde una API REST, permite buscarlas y filtrarlas, gestionar su ciclo de vida y guardar una preferencia local en el dispositivo.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## Problema y usuario objetivo
 
-A few resources to get you started if this is your first Flutter project:
+- **Problema:** Organizar entregas y actividades académicas, distinguiendo las tareas pendientes de las completadas y recibiendo mensajes claros ante fallos de red.
+- **Usuario objetivo:** Estudiante universitario que planifica y da seguimiento a sus pendientes semanales desde un dispositivo móvil.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+---
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Requisitos previos
 
-## Alcance de TaskFlow
+- **Flutter SDK** con una versión de Dart compatible con la restricción del proyecto (`^3.13.7`).
+- **Android SDK**, configurado mediante Android Studio o las herramientas de línea de comandos.
+- **Emulador Android (AVD)** o dispositivo físico con depuración USB habilitada.
 
-Problema: necesito organizar actividades académicas y saber cuáles faltan.
-Usuario objetivo: estudiante que planifica entregas semanales.
+---
 
-### Historias de usuario y criterios de aceptación
-1. Como estudiante, quiero listar mis tareas para ver qué debo hacer.
-   Criterio: la lista muestra título, prioridad y estado de cada tarea.
-2. Como estudiante, quiero abrir una tarea para leer su descripción.
-   Criterio: al tocar una tarjeta aparece el detalle de la tarea elegida.
-3. Como estudiante, quiero crear una tarea para registrar un pendiente.
-   Criterio: el formulario guarda una tarea válida y la lista la muestra.
-4. Como estudiante, quiero editar una tarea para corregir sus datos.
-   Criterio: los cambios guardados aparecen en lista y detalle.
-5. Como estudiante, quiero eliminar una tarea terminada para limpiar la lista.
-   Criterio: después de confirmar, la tarea desaparece de la lista.
+## Instalación y ejecución
 
-### Modelo de datos
-Task: id (entero único), title (texto), description (texto),
-priority (Alta, Media o Baja), isCompleted (verdadero/falso),
-userId (entero que identifica al usuario de prueba).
+1. Clona el repositorio y entra a la carpeta del proyecto:
+   ```bash
+   git clone https://github.com/frankMontece/Desarrollo-Proyecto-Flutter.git
+   cd Desarrollo-Proyecto-Flutter
+   ```
+2. Descarga las dependencias:
+   ```bash
+   flutter pub get
+   ```
+3. Inicia la aplicación en un emulador o dispositivo conectado:
+   ```bash
+   flutter run
+   ```
 
-### Contrato de API que necesitaremos a futuro
-GET /tasks        listar tareas
-GET /tasks/:id    consultar detalle
-POST /tasks       crear tarea
-PATCH /tasks/:id  actualizar tarea
-DELETE /tasks/:id eliminar tarea
+---
 
-## API de tareas
+## Arquitectura del proyecto
 
-- **Endpoint base:** `https://jsonplaceholder.typicode.com/todos`
-- **Filtro aplicado:** Parámetro `userId=2` (obtiene únicamente las tareas del usuario seleccionado).
-- **Campos recibidos de la API:** `id`, `userId`, `title` y `completed` (mapeado a `isCompleted`).
-- **Valores completados por defecto en TaskFlow:** `description` ("Sin descripción (API)") y `priority` ("Sin prioridad (API)").
-- **Persistencia:** La acción de marcar/desmarcar una tarea como completada actualiza únicamente la memoria local temporalmente; al reiniciar la app se vuelven a consultar los datos originales del servidor.
+TaskFlow organiza la aplicación con **MVVM (Model–View–ViewModel)** y el patrón **Repository**. `Provider` expone el `TasksViewModel` a las vistas y `GoRouter` administra la navegación declarativa:
 
-## Formulario de creación (Sesión 9)
+```text
+Vistas ──▶ TasksViewModel (ChangeNotifier) ──▶ TaskRepository ──▶ RemoteTaskRepository ──▶ TaskApiService (Dio) ──▶ API REST
+```
 
-- **Ruta declarativa:** `/new` renderiza `TaskFormScreen`.
-- **Validaciones:** El campo título es obligatorio y exige un mínimo de 3 caracteres mediante `GlobalKey<FormState>` y `TextFormField.validator`.
-- **Campos adicionales:** Descripción multilínea, selector de prioridad (`Alta`, `Media`, `Baja`) y selector de fecha límite opcional mediante `showDatePicker`.
-- **Retorno de datos:** Al validar correctamente, `context.pop(draft)` devuelve una instancia de `TaskDraft` a `TaskListScreen`, mostrándose en un `SnackBar` previo a la integración `POST` de la siguiente sesión.
-## Operaciones CRUD en TaskFlow (Sesión 10)
+### Estructura de `lib/`
 
-- **Crear (`POST /todos`):** Envía el título y el `userId` desde `TaskFormScreen` y añade la tarea confirmada al estado reactivo de la lista.
-- **Actualizar (`PATCH /todos/:id`):** Permite modificar el título desde `TaskDetailScreen` mediante un diálogo controlado y sincroniza la vista.
-- **Eliminar (`DELETE /todos/:id`):** Solicita confirmación mediante `AlertDialog` antes de ejecutar la petición y remover el elemento del listado.
-- **Nota sobre persistencia:** JSONPlaceholder simula las operaciones de escritura (`HTTP 200 / 201`), pero no almacena los cambios de forma permanente en su servidor; al recargar la consulta `GET`, se recuperan los registros originales.
+- `lib/main.dart`: punto de entrada; crea el cliente remoto, el repositorio y el `TasksViewModel`.
+- `lib/app/taskflow_app.dart`: configura `MaterialApp.router` y las rutas `/`, `/new`, `/settings` y `/task/:id`.
+- `lib/core/`: tema, manejo de fallos (`TaskFailure`), preferencias y pantalla de configuración.
+- `lib/features/tasks/domain/task.dart`: modelo `Task`, lectura desde JSON y método `copyWith`.
+- `lib/features/tasks/data/`: contrato `TaskRepository`, implementación remota, respaldo local y cliente HTTP basado en Dio.
+- `lib/features/tasks/presentation/`: `TasksViewModel`, listado, detalle, formulario y controles de búsqueda.
+- `test/`: pruebas del modelo, ViewModel y widgets con un repositorio falso en memoria.
 
-## Manejo de errores y concurrencia (Sesión 11)
+---
 
-- **Excepción de dominio (`TaskFailure`):** Traduce errores técnicos de `DioException` y `FormatException` en mensajes claros para el usuario sin exponer trazas de red en la interfaz.
-- **Distinción de fallos:**
-  - *Sin conexión:* `"Revisa tu conexión a internet."`
-  - *Tiempo agotado (`connectionTimeout` / `receiveTimeout`):* `"El servidor tardó demasiado."`
-  - *Respuesta HTTP de error (ej. `404` / `500`):* `"La API respondió con HTTP <código>."`
-- **Protección de envíos (`isSaving`):** Deshabilita los botones de creación, edición y eliminación mientras una petición HTTP está en curso, evitando operaciones duplicadas.
+## Funcionalidades
 
-## Pruebas automatizadas (Sesión 12)
+- **Listado y detalle:** muestra título, prioridad y estado; cada tarea permite consultar su descripción, usuario y acciones disponibles.
+- **Creación:** `/new` valida que el título no esté vacío y tenga al menos 3 caracteres. Incluye descripción, prioridad y fecha límite opcional. Al guardar, envía la creación a la API.
+- **Edición y eliminación:** permite editar el título y eliminar una tarea con confirmación.
+- **Estado de tarea:** permite marcar una tarea como completada o pendiente.
+- **Búsqueda y filtros:** busca por coincidencia parcial del título sin distinguir mayúsculas/minúsculas; el filtro **Solo pendientes** puede combinarse con el texto. **Limpiar filtros** restablece ambos controles.
+- **Configuración:** `/settings` permite guardar el nombre del usuario localmente.
+- **Accesibilidad:** los botones de icono de la barra superior tienen `tooltip`, y los iconos de estado anuncian su estado mediante una etiqueta semántica.
+- **Errores y concurrencia:** los errores de red se traducen a mensajes para el usuario y se deshabilitan ciertas acciones de escritura mientras hay una petición en curso.
 
-El proyecto cuenta con pruebas unitarias y de widgets ejecutables sin conexión a internet mediante `flutter test`:
-- **`test/task_model_test.dart`:** Verifica la deserialización de `Task.fromJson` y la asignación de valores por defecto.
-- **`test/fake_task_repository.dart`:** Implementación en memoria de `TaskRepository` para simular éxito, lista vacía o fallos (`TaskFailure`).
-- **`test/tasks_view_model_test.dart`:** Comprueba la transición de estados en `TasksViewModel` ante respuestas vacías y excepciones de red.
-- **`test/task_widgets_test.dart`:** Valida el bloqueo de campos vacíos en `TaskFormScreen` y la renderización de los estados de vacío y error en `TaskListScreen`.
+---
 
-## Preferencias locales (Sesión 13)
+## API y limitaciones conocidas
 
-- **Almacenamiento clave-valor:** Se utiliza `SharedPreferencesAsync` (`lib/core/user_preferences.dart`) bajo la clave `user_name` para recordar el nombre mostrado en `SettingsScreen` (`/settings`).
-- **Alcance de seguridad:** Este mecanismo guarda únicamente una preferencia local no sensible en el dispositivo y no representa una sesión autenticada ni almacena credenciales o tokens.
+- **URL base:** `https://jsonplaceholder.typicode.com`
+- **Usuario configurado:** `userId=1`.
+- **Endpoints utilizados:**
+  - `GET /todos?userId=1`: carga las tareas del usuario.
+  - `POST /todos`: simula la creación de una tarea.
+  - `PATCH /todos/:id`: simula la edición del título.
+  - `DELETE /todos/:id`: simula la eliminación de una tarea.
+- **Mapeo:** se usan los campos `id`, `userId`, `title` y `completed` (mapeado a `isCompleted`). La API no ofrece descripción ni prioridad para estas tareas; el cliente asigna valores por defecto.
+- **Persistencia simulada:** JSONPlaceholder responde a las operaciones de escritura, pero no conserva los cambios en el servidor. Al volver a consultar la lista se reciben los datos originales. El cambio de estado se actualiza en la memoria local del cliente y no envía una petición de escritura.
+- **Preferencias locales:** el nombre guardado en configuración usa `SharedPreferencesAsync` bajo la clave `user_name`. Es un dato no sensible; no representa autenticación ni almacena credenciales o tokens.
+- **Fecha límite:** el formulario permite seleccionar una fecha opcional, pero el modelo de tarea y la API actuales no la almacenan.
 
-## Búsqueda, filtros y accesibilidad (Sesión 14)
+---
 
-- **Lista derivada (`visibleTasks`):** Filtra dinámicamente por coincidencia parcial de texto (sin distinguir mayúsculas/minúsculas) y por estado (`Solo pendientes`) sin mutar la colección original cargada desde el repositorio.
-- **Controles persistentes (`TaskSearchControls`):** Mantiene un `TextEditingController` activo para conservar el foco al escribir y permite restablecer tanto el texto como el filtro mediante **Limpiar filtros**.
-- **Accesibilidad:** Todos los botones de icono cuentan con `tooltip` descriptivo y los iconos de estado incluyen `semanticLabel` para lectores de pantalla.
+## Pruebas y calidad de código
+
+Las pruebas usan `FakeTaskRepository`, por lo que no requieren conexión a internet:
+
+```bash
+# Formatear código y pruebas
+dart format lib test
+
+# Ejecutar análisis estático
+flutter analyze
+
+# Ejecutar pruebas unitarias y de widgets
+flutter test
+```
+
+---
+
+## Evidencias y capturas
+
+Si deseas incluir capturas, guárdalas en `docs/capturas/` y enlázalas aquí. Ejemplos:
+
+1. **Listado y filtros:** tareas, búsqueda, filtro de pendientes y botón para limpiar.
+2. **Detalle y acciones:** información de una tarea, cambio de estado, edición y confirmación de eliminación.
+3. **Formulario:** validación del título, selector de prioridad y fecha límite opcional.
+4. **Estados de red:** carga, lista vacía y error con opción de reintento.
+5. **Configuración:** nombre guardado en el dispositivo.
